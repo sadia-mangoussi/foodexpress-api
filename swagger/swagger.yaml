@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: FoodExpress API
+  version: "1.0.0"
+servers:
+  - url: /api
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+              required: [email, password]
+      responses:
+        '200':
+          description: OK
+  /users:
+    post:
+      summary: Register user (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201': { description: Created }
+    get:
+      summary: List users (admin only)
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: OK } }
+  /users/{id}:
+    get:
+      summary: Get user (self or admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+    put:
+      summary: Update user (self or admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses: { '200': { description: OK } }
+    delete:
+      summary: Delete user (self or admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+  /restaurants:
+    get:
+      summary: List restaurants (public)
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: sort
+          schema: { type: string, default: name }
+        - in: query
+          name: order
+          schema: { type: string, default: asc, enum: [asc, desc] }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantCreate'
+      responses: { '201': { description: Created } }
+  /restaurants/{id}:
+    get:
+      summary: Get restaurant (public)
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+    put:
+      summary: Update restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantUpdate'
+      responses: { '200': { description: OK } }
+    delete:
+      summary: Delete restaurant (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+  /menus:
+    get:
+      summary: List menus (public)
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+        - in: query
+          name: sort
+          schema: { type: string, default: price }
+        - in: query
+          name: order
+          schema: { type: string, default: asc, enum: [asc, desc] }
+        - in: query
+          name: restaurant_id
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create menu (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuCreate'
+      responses: { '201': { description: Created } }
+  /menus/{id}:
+    get:
+      summary: Get menu (public)
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+    put:
+      summary: Update menu (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuUpdate'
+      responses: { '200': { description: OK } }
+    delete:
+      summary: Delete menu (admin)
+      security: [{ bearerAuth: [] }]
+      parameters: [ { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    UserCreate:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        username: { type: string }
+        password: { type: string, format: password }
+        role: { type: string, enum: [user, admin] }
+      required: [email, username, password]
+    UserUpdate:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        username: { type: string }
+        password: { type: string, format: password }
+    RestaurantCreate:
+      type: object
+      properties:
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        opening_hours: { type: string }
+      required: [name, address, phone, opening_hours]
+    RestaurantUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        opening_hours: { type: string }
+    MenuCreate:
+      type: object
+      properties:
+        restaurant_id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        category: { type: string }
+      required: [restaurant_id, name, price]
+    MenuUpdate:
+      type: object
+      properties:
+        restaurant_id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        category: { type: string }
