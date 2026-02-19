@@ -1,19 +1,38 @@
-# foodexpress-api
+# FoodExpress API
 
-## Description
-Ce projet a été réalisé dans le cadre académique afin de mettre en pratique les concepts liés au développement logiciel et à l'architecture applicative.
+API REST développée avec Node.js et Express pour la gestion de restaurants et de leurs menus.
+
+## Objectif
+
+Mettre en pratique la conception d'une API structurée avec séparation des responsabilités (routes, contrôleurs, modèles, middlewares).
+
+## Architecture du projet
+
+- server.js : point d'entrée du serveur
+- src/app.js : configuration principale de l’application Express
+- src/routes : définition des routes API
+- src/controllers : logique métier
+- src/models : gestion des données
+- src/middlewares : middlewares personnalisés
+- src/validations : validation des données entrantes
+- src/config : configuration de l’application
+- swagger : documentation de l’API
 
 ## Technologies utilisées
-- Node.js / React / Docker (selon le projet)
-- Gestion des dépendances via package.json
-- Environnement local
+
+- Node.js
+- Express
+- JavaScript
+- Swagger
 
 ## Installation
 
-```bash
-npm install
-npm run dev
-```
+npm install  
+node server.js
 
-## Objectif pédagogique
-Comprendre la structuration d'un projet, la gestion des dépendances, et la mise en place d'une architecture propre.
+## Fonctionnalités principales
+
+- Gestion des restaurants
+- Gestion des menus
+- Validation des données
+- Structure modulaire de l’API
